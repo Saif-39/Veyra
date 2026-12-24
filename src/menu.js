@@ -166,6 +166,7 @@ export class Menu {
       const [p,i]=this.history.pop()
       this.show(p,i)
     }else if(this.page==='finish')this.app.restart()
+    else if(this.page==='taxiFinish')this.app.restart(0,'drive')
     else this.close()
   }
   close(){
@@ -180,8 +181,8 @@ export class Menu {
   }
   build(){
     const {state:s,prefs:p}=this.app
-    const event=s.racing||s.competing
-    const labelsMap={lobby:'Private drive',duoFinish:'Punta Stella',exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Design',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
+    const event=s.racing||s.competing||s.mode==='taxi'||s.mode==='taxi'
+    const labelsMap={lobby:'Private drive',duoFinish:'Punta Stella',exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',taxi:'Taxi service',taxiFinish:'Taxi shift complete',settings:'Settings',garage:'Garage',workshop:'Design',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
     const km=km=>(km*(p.imperial?.621371:1)).toFixed(1)+(p.imperial?' mi':' km')
     const car=lineup[s.carId]
     const mark=this.app.journey.option(s)
@@ -192,7 +193,8 @@ export class Menu {
     let body='',footer=normalHints
     if(this.page==='pause'){
       const challenge=s.competing?row('standings','Standings','chequers',s.race.place+' / '+s.race.total)+row('endRace','Leave race','road'):
-        (s.racing?'':row('race','Road race','chequers'))+row('trial',s.racing?'Leave time trial':'Time trial','timer')
+        s.mode==='taxi'?row('endTaxi','End taxi shift','close'):
+        (s.racing?'':row('race','Road race','chequers'))+row('trial',s.racing?'Leave time trial':'Time trial','timer')+(s.racing?'':row('taxi','Taxi service','car'))
       body='<nav>'+row('resume','Resume','resume')+(event&&s.started?'':row('garage','Change car','car'))+
         (!event&&this.app.duo.online?row('lobby','Private drive','duo'):'')+bookmark+row('route','Route map','pin')+challenge+times+
         row('photo','Photo mode','photo')+row('settings','Settings','tune')+row('controls','Controls','controls')+row('restart','Restart','restart')+'</nav>'
@@ -277,13 +279,29 @@ export class Menu {
       footer=backHint
     }
     if(this.page==='race'){
-      body='<div class="stack"><div class="kicker">Passo Sera &nbsp; / &nbsp; '+km(24)+'</div><div class="subhead">Six cars to '+finishName+'</div>'+
-        '<div class="detail">Start on throttle. The first car across the line wins. Watch for wet braking zones and slower cars in the tunnels.</div>'+
-        raceTable(s,p)+row('raceNow','Start race','chequers')+adjust('set-difficulty','Difficulty',difficultyNames[p.difficulty])+row('back','Back','left')+'</div>'
+      body='<div class="stack"><div class="kicker">Passo Sera &nbsp; / &nbsp; '+km(24)+'</div><div class="subhead">Road race to '+finishName+'</div>'+
+        '<div class="detail">Six cars race the full 24 km mountain route. Start on throttle and watch for wet braking zones and slower traffic in the tunnels.</div>'+
+        raceTable(s,p)+row('raceNow','Start 24 km road race','chequers')+
+        '<div class="subhead">Punta Stella Grand Prix</div><div class="detail">A separate 4 km sprint through the final coastal section, starting at Costa d’Oro and finishing at Punta Stella.</div>'+
+        row('sprintNow','Start final-stage sprint','flag')+adjust('set-difficulty','Difficulty',difficultyNames[p.difficulty])+row('back','Back','left')+'</div>'
       footer=backHint
     }
+    if(this.page==='taxi'){
+      body='<div class="stack"><div class="kicker">Passo Sera &nbsp; / &nbsp; Passenger service</div><div class="subhead">Take the scenic route.</div>'+
+        '<div class="detail">Pick up five passengers at marked stops and deliver them along the mountain road. Reach each stop and slow below 8 km/h to collect or drop off. Missed stops reduce your final fare count.</div>'+
+        row('taxiNow','Start taxi shift','car')+row('back','Back','left')+'</div>'
+      footer=backHint
+    }
+    if(this.page==='taxiFinish'){
+      const shift=this.app.taxiShift||{fares:0,missed:0,earnings:0}
+      body='<div class="stack"><div class="kicker">Passo Sera &nbsp; / &nbsp; Taxi service</div><div class="subhead">Shift complete</div>'+
+        stats([['Passengers delivered',String(shift.fares)],['Missed fares',String(shift.missed)],['Earnings','€'+shift.earnings.toLocaleString('en-US')]])+
+        row('taxiAgain','Start another shift','restart')+row('freeNow','Free drive','road')+row('photo','Photo mode','photo')+'</div>'
+      footer=hints(['select','Select','Enter'])
+    }
     if(this.page==='standings'){
-      body='<div class="stack"><div class="kicker">'+difficultyNames[s.race.difficulty]+' &nbsp; / &nbsp; '+km(24)+'</div><div class="subhead">'+(s.finished?raceResult(s):timeStr(s.timing))+'</div>'+
+      const eventName=s.mode==='sprint'?'Punta Stella Grand Prix':'Road race'
+      body='<div class="stack"><div class="kicker">'+eventName+' &nbsp; / &nbsp; '+difficultyNames[s.race.difficulty]+' &nbsp; / &nbsp; '+km((LENGTH-s.entry)/1000)+'</div><div class="subhead">'+(s.finished?raceResult(s):timeStr(s.timing))+'</div>'+
         raceTable(s,p)+row('back','Back','left')+'</div>'
       footer=backHint
     }
@@ -311,7 +329,8 @@ export class Menu {
     if(this.page==='finish'&&s.competing){
       const h=s.race.place===1?'Winner':s.race.place+' of '+s.race.total
       labelsMap.finish=h
-      body='<div class="stack"><div class="kicker">'+difficultyNames[s.race.difficulty]+' &nbsp; / &nbsp; '+finishName+' &nbsp; / &nbsp; '+km(24)+'</div>'+
+      const eventName=s.mode==='sprint'?'Punta Stella Grand Prix':'Road race'
+      body='<div class="stack"><div class="kicker">'+eventName+' &nbsp; / &nbsp; '+difficultyNames[s.race.difficulty]+' &nbsp; / &nbsp; '+finishName+' &nbsp; / &nbsp; '+km((LENGTH-s.entry)/1000)+'</div>'+
         '<div class="subhead">'+timeStr(s.timing)+(s.race.place>1?' &nbsp; <small>+'+s.race.leaderGapTime.toFixed(3)+' s</small>':'')+'</div>'+
         raceTable(s,p)+row('restartNow','Race again','restart')+times+row('freeNow','Free drive','road')+row('photo','Photo mode','photo')+'</div>'
       footer=hints(['select','Select','Enter'])
@@ -403,7 +422,7 @@ export class Menu {
       return
     }
     if(name==='lobby'&&(event||s.pair||!app.duo.online))return
-    if(s.pair&&['set-traffic','set-sky','set-weather','set-cinematic','set-rival','garage','route','race','trial','restart','restartNow'].includes(name))return
+    if(s.pair&&['set-traffic','set-sky','set-weather','set-cinematic','set-rival','garage','route','race','taxi','trial','restart','restartNow'].includes(name))return
     if(name==='select'){
       if(this.items[this.index])this.act(this.items[this.index].dataset.action,step)
       return
@@ -469,10 +488,13 @@ export class Menu {
     }
     app.audio.cue('confirm')
     if(event&&s.started&&(name.startsWith('car-')||name.startsWith('paint-')||name.startsWith('order-')||['factory','repaint','garage','workshop'].includes(name)))return
-    if(event&&(name.startsWith('site-')||name.startsWith('sector-')||['siteNow','travelNow','bookmarkNow','race','raceNow','lookouts','trialNow'].includes(name)))return
+    if(event&&(name.startsWith('site-')||name.startsWith('sector-')||['siteNow','travelNow','bookmarkNow','race','raceNow','sprintNow','taxiNow','lookouts','trialNow'].includes(name)))return
     if(s.competing&&['trial','endTrial','endTrialNow'].includes(name))return
     if(!s.competing&&['endRace','endRaceNow','standings'].includes(name))return
     if(name==='raceNow'){app.restart(0,'race');return}
+    if(name==='sprintNow'){app.restart(20000,'sprint');return}
+    if(name==='taxiNow'||name==='taxiAgain'){app.restart(0,'taxi');return}
+    if(name==='endTaxi'){app.finishTaxi();return}
     if(name==='endRaceNow'){app.restart(s.d,'drive');return}
     if(name.startsWith('car-')){
       const id=Number(name.slice(4))
