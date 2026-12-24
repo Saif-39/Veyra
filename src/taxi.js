@@ -1,9 +1,9 @@
 const jobs=[
-  {pickup:850,pickupName:'Lago di Sera',dropoff:3350,dropoffName:'Bosco Verde'},
-  {pickup:4950,pickupName:'Bosco Verde',dropoff:7550,dropoffName:'San Luca'},
-  {pickup:9150,pickupName:'San Luca',dropoff:11950,dropoffName:'Val di Rocca'},
-  {pickup:13900,pickupName:'Val di Rocca',dropoff:16900,dropoffName:'Passo delle Aquile'},
-  {pickup:19300,pickupName:'Costa d’Oro',dropoff:22600,dropoffName:'Punta Stella'}
+  {pickup:850,pickupName:'Lake Auren',dropoff:3350,dropoffName:'Thornwood'},
+  {pickup:4950,pickupName:'Thornwood',dropoff:7550,dropoffName:'Bellwater'},
+  {pickup:9150,pickupName:'Bellwater',dropoff:11950,dropoffName:'Greyvale'},
+  {pickup:13900,pickupName:'Greyvale',dropoff:16900,dropoffName:'Skyreach Pass'},
+  {pickup:19300,pickupName:'Solmere Coast',dropoff:22600,dropoffName:'Cape Solace'}
 ]
 export function createTaxiShift(){
   return {jobs,index:0,phase:'pickup',fares:0,missed:0,earnings:0}
