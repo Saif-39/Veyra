@@ -112,7 +112,7 @@ export class HUD{
   }
   update(s,now,fps){
     const section=stageAt(s.d)
-    const dest=Math.min(LENGTH,(section+1)*STAGE)
+    const dest=Math.min(s.competing&&s.race?s.race.finish:LENGTH,(section+1)*STAGE)
     const v=s.kmh*(this.imperial?.621371:1)
     const racing=s.competing&&s.race
     if(this.current!==section||this.mode!==s.mode){
