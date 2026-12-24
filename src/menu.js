@@ -19,7 +19,7 @@ const hints=(...list)=>'<div class="hints">'+list.map(([id,label,key])=>'<button
 const stats=list=>'<div class="dataRows">'+list.map(([label,val])=>'<div><span>'+label+'</span><b>'+val+'</b></div>').join('')+'</div>'
 const labels={
   ...touchLabels,
-  layout:['Full','Minimal'],difficulty:difficultyNames,
+  layout:['Full','Minimal'],difficulty:difficultyNames,raceDistance:['4 km','8 km','12 km','24 km'],
   quality:qualityNames,frameLimit:['60 FPS','30 FPS','Display'],
   sky:['Journey','Afternoon','Sunset'],weather:weatherNames,
   camera:['Chase','Wide','Hood','Bumper','Cockpit'],
@@ -279,9 +279,9 @@ export class Menu {
       footer=backHint
     }
     if(this.page==='race'){
-      body='<div class="stack"><div class="kicker">Passo Sera &nbsp; / &nbsp; '+km(24)+'</div><div class="subhead">Road race to '+finishName+'</div>'+
-        '<div class="detail">Six cars race the full 24 km mountain route. Start on throttle and watch for wet braking zones and slower traffic in the tunnels.</div>'+
-        raceTable(s,p)+row('raceNow','Start 24 km road race','chequers')+
+      body='<div class="stack"><div class="kicker">Passo Sera &nbsp; / &nbsp; '+km([4,8,12,24][p.raceDistance])+'</div><div class="subhead">Road race</div>'+
+        '<div class="detail">Six cars race to the selected finish on the mountain route. Shorter events are intense; longer events reward consistency.</div>'+
+        adjust('set-raceDistance','Race distance',labels.raceDistance[p.raceDistance])+raceTable(s,p)+row('raceNow','Start '+[4,8,12,24][p.raceDistance]+' km road race','chequers')+
         '<div class="subhead">Punta Stella Grand Prix</div><div class="detail">A separate 4 km sprint through the final coastal section, starting at Costa d’Oro and finishing at Punta Stella.</div>'+
         row('sprintNow','Start final-stage sprint','flag')+adjust('set-difficulty','Difficulty',difficultyNames[p.difficulty])+row('back','Back','left')+'</div>'
       footer=backHint
@@ -301,7 +301,7 @@ export class Menu {
     }
     if(this.page==='standings'){
       const eventName=s.mode==='sprint'?'Punta Stella Grand Prix':'Road race'
-      body='<div class="stack"><div class="kicker">'+eventName+' &nbsp; / &nbsp; '+difficultyNames[s.race.difficulty]+' &nbsp; / &nbsp; '+km((LENGTH-s.entry)/1000)+'</div><div class="subhead">'+(s.finished?raceResult(s):timeStr(s.timing))+'</div>'+
+      body='<div class="stack"><div class="kicker">'+eventName+' &nbsp; / &nbsp; '+difficultyNames[s.race.difficulty]+' &nbsp; / &nbsp; '+km(((s.race?.finish||LENGTH)-s.entry)/1000)+'</div><div class="subhead">'+(s.finished?raceResult(s):timeStr(s.timing))+'</div>'+
         raceTable(s,p)+row('back','Back','left')+'</div>'
       footer=backHint
     }
@@ -436,7 +436,7 @@ export class Menu {
       }else if(this.page==='lobby'&&['duo-car','duo-sector'].includes(this.items[this.index]?.dataset.action))this.act('select',right?1:-1)
       else if(this.page==='settings'||this.page==='workshop'&&this.items[this.index]?.dataset.action!=='factory')this.act('select',right?1:-1)
       else if(this.page==='trial')this.act('set-rival',right?1:-1)
-      else if(this.page==='race')this.act('set-difficulty',right?1:-1)
+      else if(this.page==='race')this.act(this.items[this.index]?.dataset.action==='set-raceDistance'?'set-raceDistance':'set-difficulty',right?1:-1)
       return
     }
     if((name==='repairDrive'||name==='pilotDrive')&&this.page==='pause'){
