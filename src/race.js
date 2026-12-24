@@ -5,7 +5,7 @@ import {lineup,paint} from './motor.js'
 import {LENGTH,clamp,curve,smooth} from './route.js'
 
 const {abs,cos,sin,max,min,sign,sqrt}=Math
-export const difficultyNames=['Club','Pro']
+export const difficultyNames=['Club','Pro','Elite']
 export const raceGrid=[
   {name:'G. Serra',carId:1,tint:1},
   {name:'L. Riva',carId:0,tint:4},
@@ -61,10 +61,11 @@ class Opponent {
     this.passed=false
     this.finished=false
     this.finishTime=null
+    this.finishDistance=s.mode==='race'?(s.raceDistance||LENGTH):LENGTH
     this.assist='tour'
     this.autopilot=true
     this.manual=false
-    this.reaction=driver.reaction*(level ? .52:.71)
+    this.reaction=driver.reaction*(level===0?.71:level===1?.52:.39)
     this.power=min(1,driver.power+.217*level)
     this.desired=driver.top+12.6*level
     this.targetSpeed=0
@@ -84,7 +85,7 @@ function entry(name,grid,carId,tint,d,car){
 }
 
 export function resetRace(s){
-  const level=s.difficulty===1?1:0
+  const level=Math.max(0,Math.min(2,s.difficulty||0))
   const order=[]
   s.traffic=[]
   s.l=1.67
@@ -95,7 +96,8 @@ export function resetRace(s){
   }
   const player=entry('You',6,s.carId,null,s.d,null)
   order.push(player)
-  s.race={order,player,difficulty:level,total:order.length,place:order.length,
+  const finish=s.mode==='race'?(s.raceDistance||LENGTH):LENGTH
+  s.race={order,player,difficulty:level,finish,total:order.length,place:order.length,
     gap:order[0].d-s.d,ahead:0,behind:null,leaderGapTime:null,elapsed:0,nextPlan:0}
 }
 
@@ -264,7 +266,7 @@ function runOff(t,dt){
   t.yaw=damp(t.yaw,0,3.6,dt)
   t.roll=damp(t.roll,0,5.2,dt)
   t.steer=damp(t.steer,0,5.2,dt)
-  if(t.d>LENGTH+68)t.active=false
+  if(t.d>t.finishDistance+68)t.active=false
 }
 
 function visible(s){
@@ -313,7 +315,7 @@ export function stepRace(s,dt){
 
 function crossing(body,from,start,dt){
   const speed=max(.01,leadingSpeed(body)/(1-body.l*curve(from)))
-  return start+clamp((LENGTH-from)/speed,0,dt)
+  return start+clamp(((body.finishDistance||LENGTH)-from)/speed,0,dt)
 }
 
 function byPlace(a,b){
@@ -326,7 +328,7 @@ function byPlace(a,b){
 }
 function standings(s){
   const r=s.race,order=r.order
-  for(const row of order)row.d=row.finishTime==null?clamp((row.car||s).d,0,LENGTH):LENGTH
+  for(const row of order)row.d=row.finishTime==null?clamp((row.car||s).d,0,r.finish):r.finish
   order.sort(byPlace)
   for(let i=0;i<order.length;i++)order[i].place=i+1
   const i=r.player.place-1
@@ -343,7 +345,7 @@ export function scoreRace(s,before,dt){
   for(const row of order){
     const t=row.car||s
     if(row.finishTime!=null)continue
-    if(t.d>=LENGTH&&!t.wrecked){
+    if(t.d>=r.finish&&!t.wrecked){
       row.finishTime=crossing(t,row.player?before:t.before,r.elapsed,dt)
       if(!row.player){
         t.finished=true
