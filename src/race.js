@@ -315,7 +315,7 @@ export function stepRace(s,dt){
 
 function crossing(body,from,start,dt){
   const speed=max(.01,leadingSpeed(body)/(1-body.l*curve(from)))
-  return start+clamp(((body.finishDistance||LENGTH)-from)/speed,0,dt)
+  return start+clamp(((body.finishDistance||body.race?.finish||LENGTH)-from)/speed,0,dt)
 }
 
 function byPlace(a,b){
