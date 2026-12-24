@@ -32,6 +32,7 @@ export class Drive {
     this.hitHistory=new Map()
     this.assist='tour'
     this.difficulty=0
+    this.raceDistance=LENGTH
     this.manual=false
     this.trafficEnabled=true
     this.wetness=1
@@ -262,7 +263,7 @@ export class Drive {
       this.legPeak=0
       this.lastGate=this.timing
       this.sector++
-      if(this.d>=LENGTH){
+      if(this.d>=(this.mode==='race'?this.raceDistance:LENGTH)){
         this.finished=true
         this.autopilot=false
         this.vel=this.lat=this.sideVel=this.rot=0
