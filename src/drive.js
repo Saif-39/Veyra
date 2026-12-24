@@ -84,7 +84,7 @@ export class Drive {
   get kmh(){return abs(this.vel)*3.6}
   get timing(){return this.runTime+this.penalty}
   get racing(){return this.mode==='trial'}
-  get competing(){return this.mode==='race'}
+  get competing(){return this.mode==='race'||this.mode==='sprint'}
   recover(){
     if(this.finished)return
     this.hitHistory.clear()
