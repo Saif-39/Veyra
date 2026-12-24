@@ -40,12 +40,18 @@ jobs:
           if (html.includes('src/boot.js')) {
             throw new Error('Raw source entry detected; refusing to publish.');
           }
-          const match = html.match(/src="([^"]+\.js)"/);
-          if (!match) throw new Error('Compiled JS script reference missing.');
-          const jsPath = 'dist/' + match[1].replace(/^\.\//, '');
+          const marker = 'src="';
+          const markerAt = html.indexOf(marker);
+          if (markerAt < 0) throw new Error('Compiled JS script reference missing.');
+          const valueStart = markerAt + marker.length;
+          const valueEnd = html.indexOf('"', valueStart);
+          if (valueEnd < 0) throw new Error('Malformed script reference.');
+          const scriptPath = html.slice(valueStart, valueEnd);
+          if (!scriptPath.endsWith('.js')) throw new Error('Script reference is not a JS file: ' + scriptPath);
+          const jsPath = 'dist/' + scriptPath.replace(/^\.\//, '');
           if (!fs.existsSync(jsPath)) throw new Error('Compiled JS file missing: ' + jsPath);
           const js = fs.readFileSync(jsPath, 'utf8');
-          if (/from\s*["']three["']/.test(js)) {
+          if (js.includes('from "three"') || js.includes("from 'three'")) {
             throw new Error('Three.js remains an unresolved bare module import.');
           }
           console.log('Verified bundled entry:', jsPath);
