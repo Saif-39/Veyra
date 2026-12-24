@@ -30,8 +30,31 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build game
+      - name: Build game with Vite
         run: npm run build
+
+      - name: Verify compiled website
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html = fs.readFileSync('dist/index.html', 'utf8');
+          if (!/assets\\/index-[^"]+\\.js/.test(html)) {
+            throw new Error('Vite output is missing its compiled JavaScript entry.');
+          }
+          if (/src\\/boot\\.js/.test(html)) {
+            throw new Error('Raw source entry detected; refusing to publish an unbundled site.');
+          }
+          const jsFile = html.match(/src="([^"]+\\.js)"/)?.[1];
+          if (!jsFile || !fs.existsSync('dist/' + jsFile.replace(/^\\.\\//, ''))) {
+            throw new Error('Compiled JavaScript file referenced by index.html is missing.');
+          }
+          const js = fs.readFileSync('dist/' + jsFile.replace(/^\\.\\//, ''), 'utf8');
+          if (/from\\s*["']three["']/.test(js)) {
+            throw new Error('Three.js remains an unresolved bare module import.');
+          }
+          console.log('Verified Vite bundle:', jsFile);
+          NODE
+          touch dist/.nojekyll
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
