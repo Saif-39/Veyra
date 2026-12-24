@@ -19,6 +19,7 @@ import {HUD} from './hud.js'
 import {Menu} from './menu.js'
 import {Duo} from './duo.js'
 import {AudioDirector,tracks} from './audio.js'
+import {createTaxiShift,taxiTarget,advanceTaxiShift} from './taxi.js'
 
 const params=new URLSearchParams(location.search)
 const staging=params.get('test')==='1'
@@ -175,6 +176,8 @@ export class Strada {
   restart(distance=0,mode=this.state.mode){
     this.state.difficulty=this.prefs.difficulty
     this.state.reset(distance,mode)
+    this.taxiShift=mode==='taxi'?createTaxiShift():null
+    if(this.taxiShift)this.syncTaxiObjective()
     this.journey.begin(this.state)
     this.trial.start(this.state)
     this.sectors.result=null
@@ -190,6 +193,29 @@ export class Strada {
     this.audio.bird=3
     this.menu.close()
     this.applyPrefs()
+  }
+  syncTaxiObjective(){
+    const target=taxiTarget(this.taxiShift)
+    if(!target)return
+    this.state.taxiObjective=(target.type==='pickup'?'Pickup · ':'Drop-off · ')+target.name+' · slow to 8 km/h'
+    this.state.taxiTargetD=target.distance
+  }
+  updateTaxi(){
+    if(!this.taxiShift||this.state.mode!=='taxi')return
+    const result=advanceTaxiShift(this.taxiShift,this.state.d,this.state.kmh)
+    this.syncTaxiObjective()
+    if(result?.kind==='pickup')this.hud.toast('Passenger aboard · '+result.name,2.4)
+    if(result?.kind==='dropoff')this.hud.toast('Passenger delivered · €'+result.earnings,2.8)
+    if(result?.kind==='missed')this.hud.toast('Stop missed · next fare',2.4)
+    if(result?.complete)this.finishTaxi()
+  }
+  finishTaxi(){
+    const s=this.state
+    if(s.mode!=='taxi')return
+    s.finished=true;s.autopilot=false
+    s.vel=s.lat=s.sideVel=s.rot=0
+    s.throttle=0;s.brake=s.brakeLight=1
+    this.menu.show('taxiFinish')
   }
   async select(id){
     if(id===this.state.carId||(this.state.competing||this.state.racing)&&this.state.started)return
@@ -360,6 +386,7 @@ export class Strada {
     if(type==='split')hud.toast(this.sectors.notice(s,this.trial,this.prefs.rival),3)
     if(type==='finish'){
       if(s.pair){this.menu.show('duoFinish');return}
+      if(s.mode==='taxi'){this.finishTaxi();return}
       if(s.racing&&s.valid&&(!this.prefs.best||s.timing<this.prefs.best)){
         this.record=true;this.prefs.best=s.timing;this.save()
       }
@@ -420,6 +447,7 @@ export class Strada {
         if(this.step<budget)break
         this.step-=budget
         s.tick(input)
+        if(s.mode==='taxi'&&!s.finished)this.updateTaxi()
         this.input.feedback.sample(s,TICK)
         if(s.racing)this.trial.tick(s)
         if(s.wrecked&&s.wreckTime>wreckDuration)s.recover()
