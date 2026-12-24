@@ -1,14 +1,14 @@
-# STRADA · Passo Sera
+# VEYRA · Aster Reach
 
-**[Play Strada in your browser](https://strada-passo-sera.lexn8.chatgpt.site/)** · [Quick start](#development) · [Film notes](FILMS.md) · [MIT license](LICENSE)
+**[Play Veyra in your browser](https://strada-passo-sera.lexn8.chatgpt.site/)** · [Quick start](#development) · [Film notes](FILMS.md) · [MIT license](LICENSE)
 
-[![Verona Corsa 6S driving through the forest in Strada](media/Strada.png)](https://strada-passo-sera.lexn8.chatgpt.site/)
+[![Verona Corsa 6S driving through the forest in Strada](media/Veyra.png)](https://strada-passo-sera.lexn8.chatgpt.site/)
 
-One continuous mountain road, 24 km (14.9 mi) from Lago di Sera to the lighthouse at Punta Stella. You can explore at your own pace, run a timed point-to-point drive with a ghost, or race five other cars. The solo game runs locally in the browser. The AI drivers use the same driving simulation. The online edition also has an invitation-only [private drive](#private-drive) for two people.
+One continuous mountain road, 24 km (14.9 mi) from Lake Auren to the lighthouse at Cape Solace. You can explore at your own pace, run a timed point-to-point drive with a ghost, or race five other cars. The solo game runs locally in the browser. The AI drivers use the same driving simulation. The online edition also has an invitation-only [private drive](#private-drive) for two people.
 
 ## First drive
 
-Open the link above or double-click `play/Strada.html` in the offline edition. A current desktop browser with WebGL 2, graphics acceleration and gzip decompression is recommended. The first launch loads the landscape and compiles shaders. The gallery of nine in-game photographs closes as soon as the first frame is ready.
+Open the link above or double-click `play/Veyra.html` in the offline edition. A current desktop browser with WebGL 2, graphics acceleration and gzip decompression is recommended. The first launch loads the landscape and compiles shaders. The gallery of nine in-game photographs closes as soon as the first frame is ready.
 
 Press **W** to set off. Browser audio starts with an input. Press **Esc** for **Change car**, **Route**, **Photo mode**, **Controls**, **Settings**, **Road race** and **Time trial**. Race and trial rules limit some actions after launch.
 
@@ -49,7 +49,7 @@ The service stores one room record with hashed credentials, connection times, th
 
 ### Garage
 
-| Verona | Engine | Character |
+| Aurex | Engine | Character |
 | --- | --- | --- |
 | Corsa 6S | Twin-turbo flat six | Broad torque and a traditional analogue cluster |
 | Falco R | Naturally aspirated V10 | Fast shifts, high revs and a digital race instrument |
@@ -61,12 +61,12 @@ Paint, wheels and trim are saved per car. New profiles start in mph. Use **Setti
 
 | Distance | Region | Look for |
 | --- | --- | --- |
-| 0 km | Lago di Sera | Lake road, long viaducts and the island fortress |
-| 4 km | Bosco Verde | Waterfall, woodland creek and rock shelters |
-| 8 km | San Luca | Harbour, footbridge and villages |
-| 12 km | Val di Rocca | Upper valley, tunnels and the high bridge |
-| 16 km | Passo delle Aquile | Cable cars and the observatory |
-| 20 km | Costa d’Oro | Clifftop villages and the sunset run to Punta Stella |
+| 0 km | Lake Auren | Lake road, long viaducts and the island fortress |
+| 4 km | Thornwood | Waterfall, woodland creek and rock shelters |
+| 8 km | Bellwater | Harbour, footbridge and villages |
+| 12 km | Greyvale | Upper valley, tunnels and the high bridge |
+| 16 km | Skyreach Pass | Cable cars and the observatory |
+| 20 km | Solmere Coast | Clifftop villages and the sunset run to Cape Solace |
 
 The route menu lets you revisit locations. A clean time trial starts at the beginning. Hits and recovery cost time. In free drive, press **R** or tap the repair warning to recover. Each tyre has its own pressure, tread heat, abrasion and fatigue. A wheel-arch strike can rupture a tyre immediately. A smaller cut can start a leak and eventually tear the sidewall under load. A damaged tyre changes rolling resistance, grip and steering. The warning shows which wheel failed. Body panels, lights, glass and barriers react to contact. Damage is an approximation for real-time play.
 
@@ -124,7 +124,7 @@ node tools/check-duo.mjs --same --code --retina --reload-host --impact
 node tools/check-duo.mjs --relay --reload --impact
 ```
 
-For a separate deployment, serve `dist/` and the Worker in `server/index.js` from the same HTTPS origin. Bind the asset service as `ASSETS` and a D1 database as `DB`. Apply `server/drizzle/0000_private_drive.sql` once. Generate your own private launcher with `node tools/host-access.mjs https://your-site.example`. The command creates `STRADA-Privat.html` in your home directory and prints the digest for the server secret `STRADA_HOST_SHA256`. Keep the launcher outside the repository and deployment. Changing that secret invalidates the old host pass. Existing sessions keep their own seat credentials until closed or expired.
+For a separate deployment, serve `dist/` and the Worker in `server/index.js` from the same HTTPS origin. Bind the asset service as `ASSETS` and a D1 database as `DB`. Apply `server/drizzle/0000_private_drive.sql` once. Generate your own private launcher with `node tools/host-access.mjs https://your-site.example`. The command creates `VEYRA-Privat.html` in your home directory and prints the digest for the server secret `VEYRA_HOST_SHA256`. Keep the launcher outside the repository and deployment. Changing that secret invalidates the old host pass. Existing sessions keep their own seat credentials until closed or expired.
 
 The shipped Sites deployment uses the same content with an additional lossless geometry packing step. `tools/site-static.mjs` expects a separately initialized Sites checkout. `tools/check-site.mjs` verifies unpacked model and asset hashes against `dist/`. A standard static web server can use the regular `dist/` output directly.
 
