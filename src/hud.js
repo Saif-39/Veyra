@@ -121,7 +121,7 @@ export class HUD{
       text($('next'),sections[section+1]?.name||finishName)
       $('timer').hidden=!(s.racing||racing)
       $('standing').hidden=!racing
-      text($('discipline'),racing?(s.mode==='sprint'?'Punta Stella Sprint':'Road race'):'Time trial')
+      text($('discipline'),racing?(s.mode==='sprint'?'Cape Solace Sprint':'Road race'):'Time trial')
       this.root.classList.toggle('inEvent',!!(racing||s.racing||s.mode==='taxi'))
       this.nextMap=0
     }
