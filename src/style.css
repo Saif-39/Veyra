@@ -36,7 +36,7 @@ svg{display:block;flex-shrink:0}
 .bootBlock{left:var(--margin);display:flex;flex-direction:column;align-items:flex-start}
 .brand{display:inline-flex;align-items:center;color:#fafaf7;font-family:Bahnschrift,'Arial Narrow',sans-serif;font-weight:800;letter-spacing:.12em;font-size:clamp(40px,7vw,100px)}
 .brand svg{height:.88em;width:auto}
-#load .brand{width:clamp(188px,min(22.5vw,39vh),525px)}
+#load .brand{width:clamp(188px,min(22.5vw,39vh),525px);font-size:clamp(23px,6.5vw,82px)}
 #load .brand svg{width:100%;height:auto}
 #load .routeName{letter-spacing:.427em;text-transform:uppercase;font-size:clamp(10px,min(.93vw,1.56vh),21px);font-weight:500;
  margin:.8em 0 0 .11em;color:#eeeeea;line-height:1}
