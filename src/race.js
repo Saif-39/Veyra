@@ -49,7 +49,7 @@ class Opponent {
     this.railPaint=paint(this.tint).toArray()
     this.side=i%2?1:-1
     this.l=this.targetLane=this.lane=this.side*1.67
-    this.d=this.before=(2-(i>>1))*17.5
+    this.d=this.before=s.d+(2-(i>>1))*17.5
     this.time=this.delay=this.travel=this.commit=0
     this.repairs=0
     // At most one pending independent collision per entrant. Cars outside
