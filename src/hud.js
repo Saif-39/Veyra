@@ -121,8 +121,8 @@ export class HUD{
       text($('next'),sections[section+1]?.name||finishName)
       $('timer').hidden=!(s.racing||racing)
       $('standing').hidden=!racing
-      text($('discipline'),racing?'Road race':'Time trial')
-      this.root.classList.toggle('inEvent',!!(racing||s.racing))
+      text($('discipline'),racing?(s.mode==='sprint'?'Punta Stella Sprint':'Road race'):'Time trial')
+      this.root.classList.toggle('inEvent',!!(racing||s.racing||s.mode==='taxi'))
       this.nextMap=0
     }
     this.root.classList.toggle('rolling',s.started)
@@ -138,6 +138,11 @@ export class HUD{
       text($('remain'),lengthLabel(dest-s.d,this.imperial))
       $('progress').style.transform='scaleX('+clamp((s.d-section*STAGE)/STAGE,.01,1)+')'
       if(!$('fps').hidden)text($('fps'),fps>0?Math.round(fps)+' FPS':'— FPS')
+    }
+    if(s.mode==='taxi'){
+      text($('place'),'TAXI SERVICE')
+      text($('next'),s.taxiObjective||'Next passenger stop')
+      text($('remain'),lengthLabel(Math.max(0,(s.taxiTargetD??s.d)-s.d),this.imperial))
     }
     if(racing){
       text($('chrono'),timeStr(s.timing))
