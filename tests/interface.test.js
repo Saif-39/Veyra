@@ -307,7 +307,7 @@ test('The timing board shows the correct sectors, keeps the old rival and restor
   a.action('pause')
   await m.act('splits')
   const row=document.querySelector('tbody tr').textContent
-  assert(row.includes('Passo delle Aquile')&&row.includes('mph'))
+  assert(row.includes('Skyreach Pass')&&row.includes('mph'))
   assert.equal(document.querySelectorAll('tbody tr').length,1)
   assert.deepEqual(a.sectors.best,reopened.sectors.best.map((b,i)=>i===1?a.sectors.best[1]:b))
   uniqueIds()
@@ -332,7 +332,7 @@ test('Saved drives resume at rest without overriding the car, time trials or a n
   assert(document.querySelector('[data-action=bookmark]').textContent.includes('2.8 mi'))
   await b.menu.act('route')
   await b.menu.act('bookmark')
-  assert(b.menu.root.textContent.includes('Bosco Verde'))
+  assert(b.menu.root.textContent.includes('Thornwood'))
   await b.menu.act('bookmarkNow')
   assert(!b.menu.page)
   assert.equal(b.state.d,4512)
