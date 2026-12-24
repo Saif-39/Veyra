@@ -182,7 +182,7 @@ export class Menu {
   build(){
     const {state:s,prefs:p}=this.app
     const event=s.racing||s.competing||s.mode==='taxi'||s.mode==='taxi'
-    const labelsMap={lobby:'Private drive',duoFinish:'Punta Stella',exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',taxi:'Taxi service',taxiFinish:'Taxi shift complete',settings:'Settings',garage:'Garage',workshop:'Design',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
+    const labelsMap={lobby:'Private drive',duoFinish:'Cape Solace',exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',taxi:'Taxi service',taxiFinish:'Taxi shift complete',settings:'Settings',garage:'Garage',workshop:'Design',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
     const km=km=>(km*(p.imperial?.621371:1)).toFixed(1)+(p.imperial?' mi':' km')
     const car=lineup[s.carId]
     const mark=this.app.journey.option(s)
@@ -243,7 +243,7 @@ export class Menu {
     }
     if(this.page==='garage'){
       const paint=p.paints[s.carId]
-      body='<div class="stack"><div class="kicker">Verona &nbsp; / &nbsp; '+car.year+'</div><div class="subhead">'+car.name+'</div><div class="detail">'+car.type+'</div>'+
+      body='<div class="stack"><div class="kicker">Aurex &nbsp; / &nbsp; '+car.year+'</div><div class="subhead">'+car.name+'</div><div class="detail">'+car.type+'</div>'+
        stats([['Power',car.power+' hp'],['Curb weight',car.weight.toLocaleString('en-US')+' kg'],['Top speed',Math.round(car.speed*(p.imperial?.621371:1))+(p.imperial?' mph':' km/h')]])+
        '<div class="kicker">'+colours[paint][0]+'</div><div class="swatches">'+colours.map(([label,hex],i)=>'<button data-action="paint-'+i+'" aria-label="'+label+'" title="'+label+'" class="swatch '+(i===paint?'on':'')+'" style="--color:'+hex+'"></button>').join('')+'</div>'+
        lineup.map((v,i)=>row('car-'+i,v.name,'#0'+(i+1),s.carId===i?icon('check'):'')).join('')+
@@ -253,7 +253,7 @@ export class Menu {
     if(this.page==='workshop'){
       const paint=p.paints[s.carId]
       const order=p.designs[s.carId]
-      body='<div class="stack"><div class="kicker">Verona &nbsp; / &nbsp; '+car.name+'</div><div class="subhead">'+colours[paint][0]+(order[0]===2?' &nbsp; Nº '+raceNumbers[s.carId]:'')+'</div>'+
+      body='<div class="stack"><div class="kicker">Aurex &nbsp; / &nbsp; '+car.name+'</div><div class="subhead">'+colours[paint][0]+(order[0]===2?' &nbsp; Nº '+raceNumbers[s.carId]:'')+'</div>'+
         '<div class="swatches">'+colours.map(([label,hex],i)=>'<button data-action="paint-'+i+'" aria-label="'+label+'" title="'+label+'" class="swatch '+(i===paint?'on':'')+'" style="--color:'+hex+'"></button>').join('')+'</div>'+
         adjust('repaint','Colour',colours[paint][0])+
         designOptions.map((choices,i)=>adjust('order-'+i,['Livery','Finish','Wheels'][i],choices[order[i]])).join('')+
@@ -261,14 +261,14 @@ export class Menu {
       footer=hints(['decrease','Prev','←'],['increase','Next','→'],['front','Rotate','C'],['back','Done','Esc'])
     }
     if(this.page==='route'){
-      body='<div class="stack"><div class="kicker">Passo Sera &nbsp; / &nbsp; '+km(24)+'</div><canvas id="routeMap" width="932" height="224"></canvas>'+bookmark+
+      body='<div class="stack"><div class="kicker">Aster Reach &nbsp; / &nbsp; '+km(24)+'</div><canvas id="routeMap" width="932" height="224"></canvas>'+bookmark+
        (event?'':row('lookouts','Scenic starts','view',icon('arrow',15)))+
        sections.map((v,i)=>row('sector-'+i,v.name,'#0'+(i+1),km(i*4))).join('')+
        '<p class="detail">'+(event?'Finish or leave the event to start from a different section.':'Choose a section to start a new drive there.')+'</p></div>'
       footer=backHint
     }
     if(this.page==='lookouts'){
-      body='<div class="stack"><div class="kicker">Passo Sera &nbsp; / &nbsp; '+km(24)+'</div>'+
+      body='<div class="stack"><div class="kicker">Aster Reach &nbsp; / &nbsp; '+km(24)+'</div>'+
         lookouts.map(({d,name},i)=>row('site-'+i,name,'#'+String(i+1).padStart(2,'0'),km(d/1000))).join('')+'</div>'
       footer=backHint
     }
@@ -279,28 +279,28 @@ export class Menu {
       footer=backHint
     }
     if(this.page==='race'){
-      body='<div class="stack"><div class="kicker">Passo Sera &nbsp; / &nbsp; '+km([4,8,12,24][p.raceDistance])+'</div><div class="subhead">Road race</div>'+
+      body='<div class="stack"><div class="kicker">Aster Reach &nbsp; / &nbsp; '+km([4,8,12,24][p.raceDistance])+'</div><div class="subhead">Road race</div>'+
         '<div class="detail">Six cars race to the selected finish on the mountain route. Shorter events are intense; longer events reward consistency.</div>'+
         adjust('set-raceDistance','Race distance',labels.raceDistance[p.raceDistance])+raceTable(s,p)+row('raceNow','Start '+[4,8,12,24][p.raceDistance]+' km road race','chequers')+
-        '<div class="subhead">Punta Stella Grand Prix</div><div class="detail">A separate 4 km sprint through the final coastal section, starting at Costa d’Oro and finishing at Punta Stella.</div>'+
+        '<div class="subhead">Cape Solace Grand Prix</div><div class="detail">A separate 4 km sprint through the final coastal section, starting at Solmere Coast and finishing at Cape Solace.</div>'+
         row('sprintNow','Start final-stage sprint','flag')+adjust('set-difficulty','Difficulty',difficultyNames[p.difficulty])+row('back','Back','left')+'</div>'
       footer=backHint
     }
     if(this.page==='taxi'){
-      body='<div class="stack"><div class="kicker">Passo Sera &nbsp; / &nbsp; Passenger service</div><div class="subhead">Take the scenic route.</div>'+
+      body='<div class="stack"><div class="kicker">Aster Reach &nbsp; / &nbsp; Passenger service</div><div class="subhead">Take the scenic route.</div>'+
         '<div class="detail">Pick up five passengers at marked stops and deliver them along the mountain road. Reach each stop and slow below 8 km/h to collect or drop off. Missed stops reduce your final fare count.</div>'+
         row('taxiNow','Start taxi shift','car')+row('back','Back','left')+'</div>'
       footer=backHint
     }
     if(this.page==='taxiFinish'){
       const shift=this.app.taxiShift||{fares:0,missed:0,earnings:0}
-      body='<div class="stack"><div class="kicker">Passo Sera &nbsp; / &nbsp; Taxi service</div><div class="subhead">Shift complete</div>'+
+      body='<div class="stack"><div class="kicker">Aster Reach &nbsp; / &nbsp; Taxi service</div><div class="subhead">Shift complete</div>'+
         stats([['Passengers delivered',String(shift.fares)],['Missed fares',String(shift.missed)],['Earnings','€'+shift.earnings.toLocaleString('en-US')]])+
         row('taxiAgain','Start another shift','restart')+row('freeNow','Free drive','road')+row('photo','Photo mode','photo')+'</div>'
       footer=hints(['select','Select','Enter'])
     }
     if(this.page==='standings'){
-      const eventName=s.mode==='sprint'?'Punta Stella Grand Prix':'Road race'
+      const eventName=s.mode==='sprint'?'Cape Solace Grand Prix':'Road race'
       body='<div class="stack"><div class="kicker">'+eventName+' &nbsp; / &nbsp; '+difficultyNames[s.race.difficulty]+' &nbsp; / &nbsp; '+km(((s.race?.finish||LENGTH)-s.entry)/1000)+'</div><div class="subhead">'+(s.finished?raceResult(s):timeStr(s.timing))+'</div>'+
         raceTable(s,p)+row('back','Back','left')+'</div>'
       footer=backHint
@@ -329,7 +329,7 @@ export class Menu {
     if(this.page==='finish'&&s.competing){
       const h=s.race.place===1?'Winner':s.race.place+' of '+s.race.total
       labelsMap.finish=h
-      const eventName=s.mode==='sprint'?'Punta Stella Grand Prix':'Road race'
+      const eventName=s.mode==='sprint'?'Cape Solace Grand Prix':'Road race'
       body='<div class="stack"><div class="kicker">'+eventName+' &nbsp; / &nbsp; '+difficultyNames[s.race.difficulty]+' &nbsp; / &nbsp; '+finishName+' &nbsp; / &nbsp; '+km((LENGTH-s.entry)/1000)+'</div>'+
         '<div class="subhead">'+timeStr(s.timing)+(s.race.place>1?' &nbsp; <small>+'+s.race.leaderGapTime.toFixed(3)+' s</small>':'')+'</div>'+
         raceTable(s,p)+row('restartNow','Race again','restart')+times+row('freeNow','Free drive','road')+row('photo','Photo mode','photo')+'</div>'
