@@ -1,8 +1,8 @@
 # VEYRA · Aster Reach
 
-**[Play Veyra in your browser](https://strada-passo-sera.lexn8.chatgpt.site/)** · [Quick start](#development) · [Film notes](FILMS.md) · [MIT license](LICENSE)
+**[Play Veyra in your browser](https://saif-39.github.io/strada-expanded/)** · [Quick start](#development) · [Film notes](FILMS.md) · [MIT license](LICENSE)
 
-[![Verona Corsa 6S driving through the forest in Strada](media/Veyra.png)](https://strada-passo-sera.lexn8.chatgpt.site/)
+[![Aurex Corsa 6S driving through the forest in Veyra](media/Veyra.png)](https://strada-passo-sera.lexn8.chatgpt.site/)
 
 One continuous mountain road, 24 km (14.9 mi) from Lake Auren to the lighthouse at Cape Solace. You can explore at your own pace, run a timed point-to-point drive with a ghost, or race five other cars. The solo game runs locally in the browser. The AI drivers use the same driving simulation. The online edition also has an invitation-only [private drive](#private-drive) for two people.
 
