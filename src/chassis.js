@@ -213,7 +213,8 @@ export function stepChassis(s,input,dt){
   const straighten=clamp(speed*.53,.06,pilot?3.92:2.89)
   const headingError=clamp(course,-.47,.47)
   const aimAssist=reverse?0:(rFeed-straighten*headingError)
-  const demand=(s.angle+s.alignment)*inputMax*dir+(1-.727*s.hand)*aimAssist
+  // Steering is driver-controlled: do not feed road curvature or heading error into the rack.
+  const demand=(s.angle+s.alignment)*inputMax*dir
   const target=clamp(demand,-inputMax*1.215,inputMax*1.215)
   const low=1-smooth(3,10,speed)
   // Geometric lock, slip compensation, then a stabilizing rack correction.
