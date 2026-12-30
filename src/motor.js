@@ -15,8 +15,8 @@ export const lineup = [
   {name:'Corsa 6S', year:'2025', type:'Twin-turbo flat six', power:518, weight:1510, speed:305, grip:1.08, edge:.994, tint:0},
   {name:'Falco R', year:'2026', type:'Naturally aspirated V10', power:702, weight:1430, speed:335, grip:1.16, edge:1.04, tint:1},
   {name:'Strale 82', year:'1982', type:'Turbocharged V6', power:362, weight:1150, speed:278, grip:.98, edge:.955, tint:3},
-  // Traffic variants share the matching base car's physics footprint and drivetrain.
-  {...({name:'',year:'',type:'',power:0,weight:0,speed:0,grip:1,edge:1,tint:0}),...{name:localVehicles[0],year:'2024',type:'Turbocharged inline four',power:286,weight:1480,speed:235,grip:.94,edge:.92,tint:4}},
+  // Traffic variants share the matching base car's physics footprint.
+  {name:localVehicles[0],year:'2024',type:'Turbocharged inline four',power:286,weight:1480,speed:235,grip:.94,edge:.92,tint:4},
   {name:localVehicles[1],year:'2025',type:'Twin-turbo V6',power:342,weight:1640,speed:255,grip:.98,edge:.95,tint:6},
   {name:localVehicles[2],year:'2025',type:'Turbo diesel utility',power:188,weight:1890,speed:190,grip:.88,edge:.86,tint:2},
 ]
