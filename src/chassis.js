@@ -21,6 +21,8 @@ export const setup=[
     nose:2.215,tail:2.208,redline:7440,gears:[82,133,191,243,292],
     corner:10.1,aero:.000089,delivery:.235,spring:.873,brakes:.646,lock:.524,boost:.941}
 ]
+// The three local traffic models reuse the matching base chassis setup.
+setup.push(...setup.slice(0,3).map(cfg=>({...cfg,gears:[...cfg.gears]})))
 
 export function setRatio(s,snap){
   const cfg=setup[s.carId]
