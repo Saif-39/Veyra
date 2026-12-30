@@ -15,6 +15,9 @@ const skimStart=[33,30.5,34]
 const patches=[
   [.842,-1.202,1.338], [.885,-1.317,1.453], [.823,-1.177,1.313]
 ].map(([hub,f,r])=>({x:Math.fround(hub)+.034,f:Math.fround(f),r:Math.fround(r)}))
+// Traffic variants use the same wheelbase and tyre contact points as their base chassis.
+skimStart.push(...skimStart.slice(0,3))
+patches.push(...patches.slice(0,3).map(p=>({...p})))
 
 function wheel(x,z){
   return {x,z,d:0,l:0,load:0,grip:1,shoulder:0,paint:0,puddle:0,film:0,
