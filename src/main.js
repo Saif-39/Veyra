@@ -45,7 +45,7 @@ function settings(){
       else p[key]=clamp(value,0,key==='best'?1e6:1)
     }
   }
-  p.paints=p.paints.map((col,i)=>normalizedPaint(colours,col,data.paints?.[i]))
+  p.paints=lineup.map((car,i)=>normalizedPaint(colours,car.tint,data.paints?.[i]??car.tint))
   p.designs=lineup.map((_,i)=>designFor(data.designs?.[i]))
   return p
 }
